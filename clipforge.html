@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClipForge — Video Clip Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['DM Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f6f7f4',
+                            100: '#e8ebe3',
+                            200: '#d5dacb',
+                            300: '#b8c2a8',
+                            400: '#9aaa85',
+                            500: '#7d9164',
+                            600: '#62744e',
+                            700: '#4e5b3f',
+                            800: '#3f4a34',
+                            900: '#363f2e'
+                        },
+                        mint: {
+                            50: '#f0f9f4',
+                            100: '#dcefe6',
+                            200: '#bbe0d0',
+                            300: '#8ccbb3',
+                            400: '#5db595',
+                            500: '#3b9a78',
+                            600: '#2d7d60',
+                            700: '#26644e'
+                        },
+                        cream: '#faf9f6',
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            300: '#d6d3d1',
+                            400: '#a8a29e',
+                            500: '#78716c',
+                            600: '#57534e',
+                            700: '#44403c',
+                            800: '#292524',
+                            900: '#1c1917'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'DM Sans', sans-serif; 
+            background-color: #faf9f6;
+            color: #44403c;
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Minimalist utilities */
+        .soft-shadow { box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03); }
+        .soft-shadow-lg { box-shadow: 0 4px 6px rgba(0,0,0,0.02), 0 12px 24px rgba(0,0,0,0.04); }
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+        
+        /* Custom checkbox */
+        .clip-checkbox:checked + div { 
+            border-color: #7d9164; 
+            background-color: rgba(125, 145, 100, 0.06);
+        }
+        .clip-checkbox:checked + div .check-icon { opacity: 1; }
+        
+        /* Smooth inputs */
+        input:focus { outline: none; }
+        
+        /* Progress ring */
+        .progress-ring { transition: stroke-dashoffset 0.4s ease; }
+        
+        /* Subtle animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.6s ease forwards; }
+        
+        @keyframes gentlePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .animate-gentle { animation: gentlePulse 2s ease-in-out infinite; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d5dacb; border-radius: 3px; }
+        
+        /* Selection color */
+        ::selection { background: rgba(125, 145, 100, 0.2); color: #363f2e; }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sage-200">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-cream/80 backdrop-blur-md border-b border-stone-200/60">
+        <div class="max-w-6xl mx-auto px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-7 h-7 rounded-md bg-sage-600 flex items-center justify-center">
+                        <i class="fas fa-leaf text-white text-[10px]"></i>
+                    </div>
+                    <span class="text-lg font-semibold tracking-tight text-stone-800">Clip<span class="text-sage-600 font-normal">Forge</span></span>
+                </div>
+                <div class="hidden md:flex items-center gap-8 text-sm font-medium text-stone-500">
+                    <a href="#features" class="hover:text-sage-700 transition-colors duration-300">Features</a>
+                    <a href="#how-it-works" class="hover:text-sage-700 transition-colors duration-300">How it works</a>
+                </div>
+                <button class="text-sm font-medium text-stone-600 hover:text-sage-700 transition-colors duration-300">
+                    Sign in
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="pt-32 pb-20 px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto text-center">
+            <p class="text-sage-600 text-sm font-medium tracking-wide uppercase mb-6 animate-fade-up">
+                Minimalist video clipping
+            </p>
+            
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-medium text-stone-900 leading-[1.1] mb-6 animate-fade-up" style="animation-delay: 0.1s;">
+                Turn long videos into<br>
+                <span class="text-sage-600 italic">short stories</span>
+            </h1>
+            
+            <p class="text-stone-500 text-lg leading-relaxed max-w-xl mx-auto mb-12 animate-fade-up" style="animation-delay: 0.2s;">
+                Paste a link. Our AI finds the best moments. You get clean, ready-to-share clips.
+            </p>
+
+            <!-- Input -->
+            <div class="max-w-2xl mx-auto animate-fade-up" style="animation-delay: 0.3s;">
+                <div class="bg-white rounded-2xl p-2 soft-shadow-lg border border-stone-100">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <div class="flex-1 relative">
+                            <i class="fas fa-link absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+                            <input type="text" id="videoUrl" placeholder="Paste YouTube or video URL..." 
+                                class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-stone-50 border-0 text-stone-800 placeholder-stone-400 text-sm focus:ring-2 focus:ring-sage-300 transition-all">
+                        </div>
+                        <button onclick="generateClips()" id="generateBtn"
+                            class="px-6 py-3.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-sm font-medium transition-all duration-300 hover:shadow-lg hover:shadow-sage-700/20 active:scale-[0.98] flex items-center justify-center gap-2 min-w-[140px]">
+                            <span id="btnText">Generate</span>
+                            <i id="btnIcon" class="fas fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-center gap-6 mt-5 text-xs text-stone-400">
+                    <span class="flex items-center gap-1.5"><i class="fab fa-youtube text-stone-400"></i> YouTube</span>
+                    <span class="flex items-center gap-1.5"><i class="fab fa-tiktok text-stone-400"></i> TikTok</span>
+                    <span class="flex items-center gap-1.5"><i class="fas fa-video text-stone-400"></i> Any link</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Processing -->
+    <section id="processingSection" class="hidden max-w-xl mx-auto px-6 pb-20">
+        <div class="bg-white rounded-3xl p-10 soft-shadow text-center">
+            <div class="relative w-24 h-24 mx-auto mb-8">
+                <svg class="w-full h-full transform -rotate-90">
+                    <circle cx="48" cy="48" r="40" stroke="#e7e5e4" stroke-width="3" fill="none"/>
+                    <circle id="progressCircle" cx="48" cy="48" r="40" stroke="#7d9164" stroke-width="3" fill="none" 
+                        stroke-dasharray="251.33" stroke-dashoffset="251.33" stroke-linecap="round" class="progress-ring"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span id="progressPercent" class="text-lg font-semibold text-stone-700">0%</span>
+                </div>
+            </div>
+            
+            <h3 id="processStatus" class="text-xl font-serif font-medium text-stone-800 mb-1">Analyzing video</h3>
+            <p id="processDetail" class="text-sm text-stone-400">Detecting scenes and moments</p>
+            
+            <div class="mt-8 space-y-3 max-w-xs mx-auto text-left">
+                <div class="flex items-center gap-3 text-sm text-stone-500" id="step1">
+                    <div class="w-5 h-5 rounded-full border-2 border-stone-200 flex items-center justify-center">
+                        <i class="fas fa-check text-[8px] text-sage-600 opacity-0 transition-opacity duration-300"></i>
+                    </div>
+                    <span>Reading video metadata</span>
+                </div>
+                <div class="flex items-center gap-3 text-sm text-stone-500" id="step2">
+                    <div class="w-5 h-5 rounded-full border-2 border-stone-200 flex items-center justify-center">
+                        <i class="fas fa-check text-[8px] text-sage-600 opacity-0 transition-opacity duration-300"></i>
+                    </div>
+                    <span>Finding key moments</span>
+                </div>
+                <div class="flex items-center gap-3 text-sm text-stone-500" id="step3">
+                    <div class="w-5 h-5 rounded-full border-2 border-stone-200 flex items-center justify-center">
+                        <i class="fas fa-check text-[8px] text-sage-600 opacity-0 transition-opacity duration-300"></i>
+                    </div>
+                    <span>Cutting clips</span>
+                </div>
+                <div class="flex items-center gap-3 text-sm text-stone-500" id="step4">
+                    <div class="w-5 h-5 rounded-full border-2 border-stone-200 flex items-center justify-center">
+                        <i class="fas fa-check text-[8px] text-sage-600 opacity-0 transition-opacity duration-300"></i>
+                    </div>
+                    <span>Optimizing format</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results -->
+    <section id="resultsSection" class="hidden max-w-6xl mx-auto px-6 lg:px-8 pb-24">
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <!-- Sidebar -->
+            <div class="lg:w-72 flex-shrink-0">
+                <div class="bg-white rounded-2xl p-6 soft-shadow sticky top-24 border border-stone-100">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="font-serif font-medium text-lg text-stone-800">Clips</h3>
+                        <span id="clipCount" class="text-xs font-medium text-sage-600 bg-sage-50 px-2 py-1 rounded-md">5 clips</span>
+                    </div>
+                    
+                    <div class="space-y-6 mb-8">
+                        <div>
+                            <label class="text-xs font-medium text-stone-400 uppercase tracking-wider mb-3 block">Duration</label>
+                            <div class="flex gap-2">
+                                <button onclick="setDuration(15)" class="duration-btn flex-1 py-2 rounded-lg bg-stone-50 border border-stone-200 text-sm text-stone-600 hover:border-sage-400 transition-all duration-200" data-duration="15">15s</button>
+                                <button onclick="setDuration(30)" class="duration-btn flex-1 py-2 rounded-lg bg-sage-50 border border-sage-300 text-sm text-sage-700 font-medium transition-all duration-200 active" data-duration="30">30s</button>
+                                <button onclick="setDuration(60)" class="duration-btn flex-1 py-2 rounded-lg bg-stone-50 border border-stone-200 text-sm text-stone-600 hover:border-sage-400 transition-all duration-200" data-duration="60">60s</button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-xs font-medium text-stone-400 uppercase tracking-wider mb-3 block">Format</label>
+                            <div class="flex gap-2">
+                                <button class="flex-1 py-2 rounded-lg bg-sage-50 border border-sage-300 text-sm text-sage-700 font-medium">9:16</button>
+                                <button class="flex-1 py-2 rounded-lg bg-stone-50 border border-stone-200 text-sm text-stone-600 hover:border-sage-400 transition-all">1:1</button>
+                                <button class="flex-1 py-2 rounded-lg bg-stone-50 border border-stone-200 text-sm text-stone-600 hover:border-sage-400 transition-all">16:9</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-stone-100 pt-6 space-y-3">
+                        <button onclick="downloadSelected()" class="w-full py-3 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-sm font-medium transition-all duration-300 hover:shadow-lg hover:shadow-sage-700/15 flex items-center justify-center gap-2">
+                            <i class="fas fa-download text-xs"></i>
+                            Download <span id="selectedCount" class="bg-sage-600 px-1.5 py-0.5 rounded text-xs">0</span>
+                        </button>
+                        <button onclick="regenerate()" class="w-full py-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-600 text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2">
+                            <i class="fas fa-rotate text-xs"></i>
+                            Regenerate
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div class="flex-1">
+                <div id="clipsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="py-20 px-6 lg:px-8 bg-white border-y border-stone-100">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <p class="text-sage-600 text-sm font-medium tracking-wide uppercase mb-4">Features</p>
+                <h2 class="text-3xl sm:text-4xl font-serif font-medium text-stone-800">Built for creators</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="group">
+                    <div class="w-10 h-10 rounded-xl bg-sage-50 flex items-center justify-center mb-5 group-hover:bg-sage-100 transition-colors duration-300">
+                        <i class="fas fa-wand-magic-sparkles text-sage-600 text-sm"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-stone-800 mb-2">AI Detection</h3>
+                    <p class="text-sm text-stone-500 leading-relaxed">Finds the best moments automatically — hooks, peaks, and visual changes.</p>
+                </div>
+                
+                <div class="group">
+                    <div class="w-10 h-10 rounded-xl bg-sage-50 flex items-center justify-center mb-5 group-hover:bg-sage-100 transition-colors duration-300">
+                        <i class="fas fa-crop-simple text-sage-600 text-sm"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-stone-800 mb-2">Smart Crop</h3>
+                    <p class="text-sm text-stone-500 leading-relaxed">Auto-reframes landscape videos into vertical 9:16 format perfectly.</p>
+                </div>
+                
+                <div class="group">
+                    <div class="w-10 h-10 rounded-xl bg-sage-50 flex items-center justify-center mb-5 group-hover:bg-sage-100 transition-colors duration-300">
+                        <i class="fas fa-closed-captioning text-sage-600 text-sm"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-stone-800 mb-2">Auto Captions</h3>
+                    <p class="text-sm text-stone-500 leading-relaxed">Clean, readable subtitles generated with high accuracy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="py-20 px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16">
+                <p class="text-sage-600 text-sm font-medium tracking-wide uppercase mb-4">Process</p>
+                <h2 class="text-3xl sm:text-4xl font-serif font-medium text-stone-800">Three simple steps</h2>
+            </div>
+            
+            <div class="space-y-8">
+                <div class="flex items-start gap-6">
+                    <div class="w-12 h-12 rounded-2xl bg-sage-100 flex items-center justify-center flex-shrink-0">
+                        <span class="text-sage-700 font-serif font-semibold">1</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-stone-800 mb-1">Paste your link</h3>
+                        <p class="text-stone-500 text-sm leading-relaxed">Copy any video URL from YouTube, TikTok, or Instagram. Paste it in the field above.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start gap-6">
+                    <div class="w-12 h-12 rounded-2xl bg-sage-100 flex items-center justify-center flex-shrink-0">
+                        <span class="text-sage-700 font-serif font-semibold">2</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-stone-800 mb-1">Let AI work</h3>
+                        <p class="text-stone-500 text-sm leading-relaxed">Our system analyzes audio, visuals, and pacing to find the most engaging segments.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start gap-6">
+                    <div class="w-12 h-12 rounded-2xl bg-sage-100 flex items-center justify-center flex-shrink-0">
+                        <span class="text-sage-700 font-serif font-semibold">3</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-stone-800 mb-1">Download clips</h3>
+                        <p class="text-stone-500 text-sm leading-relaxed">Get multiple short videos, ready to post on any platform. No editing needed.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone-200 py-10 px-6 lg:px-8 bg-white">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-6 h-6 rounded bg-sage-600 flex items-center justify-center">
+                    <i class="fas fa-leaf text-white text-[8px]"></i>
+                </div>
+                <span class="text-sm font-medium text-stone-700">Clip<span class="text-sage-600 font-normal">Forge</span></span>
+            </div>
+            <div class="flex items-center gap-6 text-xs text-stone-400">
+                <a href="#" class="hover:text-stone-600 transition-colors">Privacy</a>
+                <a href="#" class="hover:text-stone-600 transition-colors">Terms</a>
+            </div>
+            <div class="text-xs text-stone-400">
+                © 2026 ClipForge
+            </div>
+        </div>
+    </footer>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" onclick="closePreview()"></div>
+        <div class="absolute inset-6 sm:inset-12 lg:inset-20 bg-white rounded-3xl overflow-hidden flex flex-col soft-shadow-lg">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-stone-100">
+                <h3 id="previewTitle" class="font-serif font-medium text-stone-800">Clip Preview</h3>
+                <button onclick="closePreview()" class="w-8 h-8 rounded-lg hover:bg-stone-100 flex items-center justify-center transition-colors text-stone-400 hover:text-stone-600">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+            <div class="flex-1 bg-stone-900 flex items-center justify-center relative">
+                <video id="previewVideo" class="max-w-full max-h-full" controls style="display: none;">
+                    <source src="" type="video/mp4">
+                </video>
+                <div id="previewPlaceholder" class="flex flex-col items-center justify-center text-stone-500">
+                    <i class="fas fa-play-circle text-5xl mb-4 text-sage-600/30"></i>
+                    <p class="text-sm font-medium">Preview unavailable in demo</p>
+                    <p class="text-xs mt-1 text-stone-600">Connect to video API for playback</p>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-stone-100 flex justify-end gap-3">
+                <button onclick="closePreview()" class="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-50 transition-colors">Close</button>
+                <button onclick="downloadCurrent()" class="px-4 py-2 rounded-lg bg-sage-700 hover:bg-sage-800 text-white text-sm font-medium transition-all hover:shadow-md">
+                    Download
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentClips = [];
+        let selectedClips = new Set();
+
+        const sampleClips = [
+            { id: 1, title: "The Hook", start: "00:32", end: "01:02", duration: "30s", score: 98, thumbnail: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=400&h=700&fit=crop", tags: ["Strong opening"] },
+            { id: 2, title: "Key Point", start: "02:15", end: "02:45", duration: "30s", score: 87, thumbnail: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=700&fit=crop", tags: ["Value drop"] },
+            { id: 3, title: "Reaction", start: "04:22", end: "04:52", duration: "30s", score: 95, thumbnail: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=700&fit=crop", tags: ["Emotional"] },
+            { id: 4, title: "Twist", start: "06:45", end: "07:15", duration: "30s", score: 92, thumbnail: "https://images.unsplash.com/photo-1506905922886-6e9f5b01a9a1?w=400&h=700&fit=crop", tags: ["Retention"] },
+            { id: 5, title: "CTA", start: "09:12", end: "09:42", duration: "30s", score: 85, thumbnail: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&h=700&fit=crop", tags: ["Ending"] },
+            { id: 6, title: "BTS", start: "11:30", end: "12:00", duration: "30s", score: 78, thumbnail: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&h=700&fit=crop", tags: ["Exclusive"] }
+        ];
+
+        function generateClips() {
+            const url = document.getElementById('videoUrl').value;
+            if (!url) {
+                shakeInput();
+                return;
+            }
+
+            document.getElementById('processingSection').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('btnText').textContent = 'Processing';
+            document.getElementById('btnIcon').className = 'fas fa-circle-notch fa-spin text-xs';
+
+            let progress = 0;
+            const steps = ['step1', 'step2', 'step3', 'step4'];
+            const statuses = [
+                'Reading video metadata',
+                'Finding key moments',
+                'Cutting clips',
+                'Optimizing format'
+            ];
+
+            const interval = setInterval(() => {
+                progress += Math.random() * 12;
+                if (progress > 100) progress = 100;
+                
+                updateProgress(progress);
+                
+                const stepIndex = Math.min(Math.floor((progress / 100) * 4), 3);
+                document.getElementById('processStatus').textContent = statuses[stepIndex];
+                
+                for (let i = 0; i <= stepIndex; i++) {
+                    const step = document.getElementById(steps[i]);
+                    step.querySelector('div').classList.remove('border-stone-200');
+                    step.querySelector('div').classList.add('border-sage-400', 'bg-sage-50');
+                    step.querySelector('i').classList.remove('opacity-0');
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(showResults, 400);
+                }
+            }, 350);
+        }
+
+        function updateProgress(percent) {
+            const circle = document.getElementById('progressCircle');
+            const circumference = 2 * Math.PI * 40;
+            const offset = circumference - (percent / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            document.getElementById('progressPercent').textContent = Math.round(percent) + '%';
+        }
+
+        function showResults() {
+            document.getElementById('processingSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('btnText').textContent = 'Generate';
+            document.getElementById('btnIcon').className = 'fas fa-arrow-right text-xs';
+            
+            renderClips(sampleClips);
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderClips(clips) {
+            const grid = document.getElementById('clipsGrid');
+            grid.innerHTML = '';
+            currentClips = clips;
+            
+            clips.forEach((clip, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl overflow-hidden soft-shadow hover-lift border border-stone-100 group';
+                card.style.animation = `fadeUp 0.5s ease forwards ${index * 0.08}s`;
+                card.style.opacity = '0';
+                
+                card.innerHTML = `
+                    <div class="relative aspect-[9/16] bg-stone-100 overflow-hidden cursor-pointer" onclick="openPreview(${clip.id})">
+                        <img src="${clip.thumbnail}" alt="${clip.title}" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-300">
+                                <i class="fas fa-play text-stone-800 text-xs ml-0.5"></i>
+                            </div>
+                        </div>
+                        <div class="absolute top-3 right-3 px-2 py-1 rounded-md bg-black/50 backdrop-blur-sm text-[10px] font-semibold text-white tracking-wide">
+                            ${clip.duration}
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/60 to-transparent">
+                            <span class="text-[10px] font-medium text-white/80 tracking-wider uppercase">${clip.start} — ${clip.end}</span>
+                            <h4 class="font-medium text-white text-sm mt-0.5">${clip.title}</h4>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-1.5 h-1.5 rounded-full ${clip.score > 90 ? 'bg-emerald-500' : clip.score > 80 ? 'bg-amber-400' : 'bg-orange-400'}"></div>
+                                <span class="text-xs text-stone-500">${clip.score}% score</span>
+                            </div>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" class="clip-checkbox hidden" onchange="toggleSelection(${clip.id})" ${selectedClips.has(clip.id) ? 'checked' : ''}>
+                                <div class="w-6 h-6 rounded-lg border border-stone-200 flex items-center justify-center transition-all duration-200 hover:border-sage-400">
+                                    <i class="check-icon fas fa-check text-[10px] text-sage-600 opacity-0 transition-opacity duration-200"></i>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            ${clip.tags.map(tag => `<span class="px-2 py-0.5 rounded-md bg-stone-50 text-[11px] text-stone-500 border border-stone-100">${tag}</span>`).join('')}
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="openPreview(${clip.id})" class="flex-1 py-2 rounded-lg bg-stone-50 hover:bg-stone-100 text-stone-600 text-xs font-medium transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fas fa-play text-[10px]"></i> Preview
+                            </button>
+                            <button onclick="downloadClip(${clip.id})" class="flex-1 py-2 rounded-lg bg-sage-50 hover:bg-sage-100 text-sage-700 text-xs font-medium transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fas fa-download text-[10px]"></i> Save
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            updateSelectedCount();
+        }
+
+        function toggleSelection(id) {
+            if (selectedClips.has(id)) selectedClips.delete(id);
+            else selectedClips.add(id);
+            updateSelectedCount();
+        }
+
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = selectedClips.size;
+            document.getElementById('clipCount').textContent = currentClips.length + ' clips';
+        }
+
+        function setDuration(seconds) {
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                const isActive = parseInt(btn.dataset.duration) === seconds;
+                btn.classList.toggle('bg-sage-50', isActive);
+                btn.classList.toggle('border-sage-300', isActive);
+                btn.classList.toggle('text-sage-700', isActive);
+                btn.classList.toggle('font-medium', isActive);
+                btn.classList.toggle('bg-stone-50', !isActive);
+                btn.classList.toggle('border-stone-200', !isActive);
+                btn.classList.toggle('text-stone-600', !isActive);
+            });
+            
+            const btn = event.target;
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+            setTimeout(() => {
+                btn.innerHTML = original;
+                renderClips([...sampleClips].sort(() => Math.random() - 0.5));
+            }, 600);
+        }
+
+        function openPreview(id) {
+            const clip = currentClips.find(c => c.id === id);
+            if (!clip) return;
+            
+            document.getElementById('previewTitle').textContent = `${clip.title} · ${clip.start} — ${clip.end}`;
+            document.getElementById('previewModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePreview() {
+            document.getElementById('previewModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function downloadClip(id) {
+            const btn = event.target.closest('button');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin text-[10px]"></i> Saving...';
+            
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-check text-[10px]"></i> Saved';
+                btn.classList.add('bg-emerald-50', 'text-emerald-700');
+                setTimeout(() => {
+                    btn.innerHTML = original;
+                    btn.classList.remove('bg-emerald-50', 'text-emerald-700');
+                }, 2000);
+            }, 1200);
+        }
+
+        function downloadSelected() {
+            if (selectedClips.size === 0) {
+                alert('Select at least one clip first');
+                return;
+            }
+            
+            const btn = event.target.closest('button');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Preparing...';
+            
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> Downloaded ' + selectedClips.size;
+                btn.classList.add('bg-emerald-700');
+                setTimeout(() => {
+                    btn.innerHTML = original;
+                    btn.classList.remove('bg-emerald-700');
+                }, 2500);
+            }, 1800);
+        }
+
+        function regenerate() {
+            const btn = event.target.closest('button');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Working...';
+            
+            setTimeout(() => {
+                renderClips([...sampleClips].sort(() => Math.random() - 0.5));
+                btn.innerHTML = original;
+                selectedClips.clear();
+                updateSelectedCount();
+            }, 1200);
+        }
+
+        function shakeInput() {
+            const input = document.getElementById('videoUrl').parentElement;
+            input.style.transform = 'translateX(-6px)';
+            setTimeout(() => input.style.transform = 'translateX(6px)', 80);
+            setTimeout(() => input.style.transform = 'translateX(-4px)', 160);
+            setTimeout(() => input.style.transform = 'translateX(4px)', 240);
+            setTimeout(() => input.style.transform = 'translateX(0)', 320);
+        }
+
+        document.getElementById('videoUrl').addEventListener('keypress', e => {
+            if (e.key === 'Enter') generateClips();
+        });
+    </script>
+</body>
+</html>
